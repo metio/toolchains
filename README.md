@@ -57,6 +57,7 @@ A project then names the group in its `.breto.edn`:
 | `@terraform` | terraform |
 | `@tofu` | opentofu, tflint |
 | `@kubernetes` | kubesec |
+| `@typst` | typst, typstyle |
 
 ## Releases
 

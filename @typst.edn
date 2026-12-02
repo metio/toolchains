@@ -1,0 +1,7 @@
+;; SPDX-FileCopyrightText: The toolchains Authors
+;; SPDX-License-Identifier: 0BSD
+
+{:members [;; renovate: datasource=github-releases depName=typst/typst extractVersion=^v(?<version>.+)$
+           "typst@0.15.1"
+           ;; renovate: datasource=github-releases depName=typstyle-rs/typstyle extractVersion=^v(?<version>.+)$
+           "typstyle@0.15.3"]}
