@@ -44,7 +44,7 @@ A project then names the group in its `.breto.edn`:
 | `@babashka` | babashka |
 | `@containers` | hadolint, cosign |
 | `@envtest` | envtest, whose `KUBEBUILDER_ASSETS` points controller-runtime's envtest at etcd, kube-apiserver and kubectl |
-| `@docs` | hugo-extended, htmltest, biome, vale |
+| `@docs` | go, hugo, htmltest, biome, vale |
 | `@jsonnet` | go-jsonnet, jsonnet-bundler |
 | `@jdk17` | temurin-17, which sets `JAVA_HOME` |
 | `@jdk25` | temurin-25, which sets `JAVA_HOME` |
@@ -92,7 +92,7 @@ A project names one of `@jdk17`, `@jdk25` and `@graalvm`, since breto refuses tw
 
 ## Go
 
-The `go` command finds its GOROOT by resolving the symlink breto links it through, so neither GOROOT nor GOPATH needs setting. `go` downloads a newer toolchain on its own when a `go.mod` asks for one, unless `GOTOOLCHAIN=local` is set. With `GOTOOLCHAIN=local`, the pinned version is the one that runs, and a `go.mod` that needs a newer one fails until the group moves. govulncheck, gopls and modernize are built by the group's own `go` with `GOTOOLCHAIN=local` and `CGO_ENABLED=0`, so they need no C compiler.
+The `go` command finds its GOROOT by resolving the symlink breto links it through, so neither GOROOT nor GOPATH needs setting. `go` downloads a newer toolchain on its own when a `go.mod` asks for one, unless `GOTOOLCHAIN=local` is set. With `GOTOOLCHAIN=local`, the pinned version is the one that runs, and a `go.mod` that needs a newer one fails until the group moves. govulncheck, gopls and modernize are built by the group's own `go` with `GOTOOLCHAIN=local` and `CGO_ENABLED=0`, so they need no C compiler. `@docs` pins the same `go` as `@go`, because breto builds `hugo` from its Go module with it. A project naming both groups gets the `go` of the group it names first, so the two pin the same version. That build is the standard edition of Hugo, without the LibSass of the extended edition.
 
 ## Adding a tool
 
