@@ -2,7 +2,7 @@
 ;; SPDX-License-Identifier: 0BSD
 
 {:members [;; renovate: datasource=golang-version depName=go
-           "go@1.27.4"
+           "go@1.27.5"
            ;; renovate: datasource=go depName=github.com/gohugoio/hugo extractVersion=^v(?<version>.+)$
            "hugo@0.169.0"
            ;; renovate: datasource=github-releases depName=wjdp/htmltest extractVersion=^v(?<version>.+)$
