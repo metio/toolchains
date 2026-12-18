@@ -13,6 +13,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
+    # breto verifies a release against release.yml on refs/heads/main, so a
+    # release dispatched from another ref would fail verification everywhere.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
