@@ -32,6 +32,8 @@ jobs:
         run: scripts/check-groups.sh
       - name: Check that the Release workflow publishes only from main
         run: scripts/check-release.sh
+      - name: Check that ci-markdown lints every tracked Markdown file
+        run: scripts/check-markdown.sh
       - name: Lint the prose
         run: breto run ci-harper
       - name: Check that breto.lock pins every version the groups name
