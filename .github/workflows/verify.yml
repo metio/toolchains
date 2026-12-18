@@ -28,6 +28,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: breto run ci-lint
+      - name: Check the group comments and the README against the groups
+        run: scripts/check-groups.sh
       - name: Lint the prose
         run: breto run ci-harper
       - name: Check that breto.lock pins every version the groups name
