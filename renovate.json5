@@ -4,5 +4,16 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>metio/renovate-config"
-  ]
+  ],
+  "customDatasources": {
+    // Oracle publishes GraalVM on no forge Renovate reads, so its releases
+    // come from the foojay disco API that breto's definition resolves too.
+    // The depName is the breto package, graalvm-<major>.
+    "foojay-graalvm": {
+      "defaultRegistryUrlTemplate": "https://api.foojay.io/disco/v3.0/packages?distribution=graalvm&version={{{replace 'graalvm-' '' packageName}}}&release_status=ga&package_type=jdk&os=linux&architecture=x64&archive_type=tar.gz",
+      "transformTemplates": [
+        "{\"releases\": [$distinct(result.java_version).{\"version\": $}]}"
+      ]
+    }
+  }
 }

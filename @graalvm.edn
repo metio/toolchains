@@ -1,4 +1,5 @@
 ;; SPDX-FileCopyrightText: The toolchains Authors
 ;; SPDX-License-Identifier: 0BSD
 
-{:members ["graalvm-25@25.0.4"]}
+{:members [;; renovate: datasource=custom.foojay-graalvm depName=graalvm-25
+           "graalvm-25@25.0.4"]}
