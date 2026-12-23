@@ -34,6 +34,8 @@ jobs:
         run: scripts/check-release.sh
       - name: Check that ci-markdown lints every tracked Markdown file
         run: scripts/check-markdown.sh
+      - name: Check that Renovate ignores the Lock workflow's commits
+        run: scripts/check-renovate-authors.sh
       - name: Lint the prose
         run: breto run ci-harper
       - name: Check that breto.lock pins every version the groups name
