@@ -2,6 +2,13 @@
 // SPDX-License-Identifier: 0BSD
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // The Lock workflow commits breto.lock to Renovate's branches. Renovate
+  // treats a commit by any author it does not ignore as a manual edit and
+  // stops rebasing and automerging the branch. The address is a literal
+  // string: as a glob, [bot] would be a character class.
+  "gitIgnoredAuthors": [
+    "41898282+github-actions[bot]@users.noreply.github.com"
+  ],
   "extends": [
     "github>metio/renovate-config"
   ],

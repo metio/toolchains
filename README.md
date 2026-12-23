@@ -74,6 +74,8 @@ CI writes the file, so a Renovate bump needs nothing run locally:
 3. The `Verify` workflow reruns on that push, which it runs on for `renovate/**` branches as well as `main`, since a deploy-key push may start push workflows only. `breto lock . --check` fails while the file lags behind the groups, and an existing entry whose upstream asset has changed fails the install instead of being locked anew.
 4. Renovate merges once the checks pass, and machines pick the change up with their next pull and `breto sync`.
 
+Renovate keeps maintaining and automerging the branch after the Lock push because `renovate.json5` lists the address of the Lock commit in `gitIgnoredAuthors`; `scripts/check-renovate-authors.sh`, run by `Verify`, fails when the two disagree.
+
 The deploy key has write access to this repository, and its private key is in the secret `LOCK_DEPLOY_KEY`. The `deploy-key` module of metio/infrastructure creates both. The workflow only runs for branches named `renovate/*` in this repository, and on manual dispatch, which locks the branch it runs on; a dispatch on `main` creates the first lock file.
 
 ## Lint
