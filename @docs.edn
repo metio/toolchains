@@ -4,7 +4,7 @@
 {:members [;; renovate: datasource=golang-version depName=go
            "go@1.27.5"
            ;; renovate: datasource=go depName=github.com/gohugoio/hugo extractVersion=^v(?<version>.+)$
-           "hugo@0.169.0"
+           "hugo@0.170.0"
            ;; renovate: datasource=github-releases depName=wjdp/htmltest extractVersion=^v(?<version>.+)$
            "htmltest@0.17.0"
            ;; renovate: datasource=github-releases depName=biomejs/biome extractVersion=^@biomejs/biome@(?<version>.+)$
