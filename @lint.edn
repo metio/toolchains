@@ -20,11 +20,11 @@
            ;; renovate: datasource=github-releases depName=zizmorcore/zizmor extractVersion=^v(?<version>.+)$
            "zizmor@1.31.1"
            ;; renovate: datasource=node-version depName=node
-           "node@26.13.0"
+           "node@26.15.1"
            ;; renovate: datasource=npm depName=markdownlint-cli2
            "markdownlint-cli2@0.24.0"
            ;; renovate: datasource=npm depName=renovate
-           "renovate@44.264.1"]
+           "renovate@45.47.3"]
  :commands {"ci-reuse" {:run ["reuse" "lint"]}
             "ci-typos" {:run ["typos"]}
             "ci-yaml" {:run ["yamllint" "."]}
