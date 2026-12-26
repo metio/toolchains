@@ -34,14 +34,16 @@ jobs:
         run: scripts/check-release.sh
       - name: Check that ci-markdown lints every tracked Markdown file
         run: scripts/check-markdown.sh
+      - name: Check that every breto lock in the workflows covers every platform
+        run: scripts/check-lock-platforms.sh
       - name: Check that Renovate ignores the Lock workflow's commits
         run: scripts/check-renovate-authors.sh
       - name: Lint the prose
         run: breto run ci-harper
-      - name: Check that breto.lock pins every version the groups name
+      - name: Check that breto.lock pins every version the groups name, for every platform
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: breto lock . --check
+        run: breto lock . --check --platforms all
   verify:
     name: Verify
     needs: [lint]

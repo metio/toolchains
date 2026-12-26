@@ -34,11 +34,11 @@ jobs:
         if: steps.gate.outputs.needed == 'true'
         with:
           registries: .
-      - name: Check that breto.lock pins every version the groups name
+      - name: Check that breto.lock pins every version the groups name, for every platform
         if: steps.gate.outputs.needed == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: breto lock . --check
+        run: breto lock . --check --platforms all
       - id: version
         if: steps.gate.outputs.needed == 'true'
         uses: metio/ci/calver@ee1344847682b2c1a1c5b5413da59be084662645 # 2026.11.16053738
