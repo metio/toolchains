@@ -61,7 +61,7 @@ A project then names the group in its `.breto.edn`:
 
 ## Releases
 
-Every change to a group or to `breto.lock` that reaches `main` is released under a calendar version, once `breto lock . --check` passes. A release carries `toolchains-VERSION.tar.gz` with the group files and the lock file, `toolchains_VERSION_SHA256SUMS`, and its cosign bundle `toolchains_VERSION_SHA256SUMS.bundle`, signed keyless by the release workflow.
+Every change to a group or to `breto.lock` that reaches `main` is released under a calendar version, once `breto lock . --check --platforms all` passes. A release carries `toolchains-VERSION.tar.gz` with the group files and the lock file, `toolchains_VERSION_SHA256SUMS`, and its cosign bundle `toolchains_VERSION_SHA256SUMS.bundle`, signed keyless by the release workflow.
 
 ## Lock file
 
@@ -71,8 +71,10 @@ CI writes the file, so a Renovate bump needs nothing run locally:
 
 1. Renovate opens a pull request that changes a version in a group.
 2. The `Lock` workflow installs the pinned versions, writes `breto.lock` and pushes it to the pull request's branch with a deploy key. A push made with the workflow's own token would start no further workflows, so the checks would never rerun.
-3. The `Verify` workflow reruns on that push, which it runs on for `renovate/**` branches as well as `main`, since a deploy-key push may start push workflows only. `breto lock . --check` fails while the file lags behind the groups, and an existing entry whose upstream asset has changed fails the install instead of being locked anew.
+3. The `Verify` workflow reruns on that push, which it runs on for `renovate/**` branches as well as `main`, since a deploy-key push may start push workflows only. `breto lock . --check --platforms all` fails while the file lags behind the groups or an entry lacks a platform its package defines, and an existing entry whose upstream asset has changed fails the install instead of being locked anew.
 4. Renovate merges once the checks pass, and machines pick the change up with their next pull and `breto sync`.
+
+A group changed by hand is locked with `breto lock . --platforms all`, since a lock file written for one platform fails the check.
 
 Renovate keeps maintaining and automerging the branch after the Lock push because `renovate.json5` lists the address of the Lock commit in `gitIgnoredAuthors`; `scripts/check-renovate-authors.sh`, run by `Verify`, fails when the two disagree.
 

@@ -40,10 +40,10 @@ jobs:
         run: scripts/check-renovate-authors.sh
       - name: Lint the prose
         run: breto run ci-harper
-      - name: Check that breto.lock pins every version the groups name
+      - name: Check that breto.lock pins every version the groups name, for every platform
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: breto lock . --check
+        run: breto lock . --check --platforms all
   verify:
     name: Verify
     needs: [lint]
