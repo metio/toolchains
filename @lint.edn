@@ -24,7 +24,7 @@
            ;; renovate: datasource=npm depName=markdownlint-cli2
            "markdownlint-cli2@0.24.0"
            ;; renovate: datasource=npm depName=renovate
-           "renovate@45.47.3"]
+           "renovate@45.54.5"]
  :commands {"ci-reuse" {:run ["reuse" "lint"]}
             "ci-typos" {:run ["typos"]}
             "ci-yaml" {:run ["yamllint" "."]}
