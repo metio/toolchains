@@ -38,22 +38,115 @@ jobs:
         run: scripts/check-lock-platforms.sh
       - name: Check that Renovate ignores the Lock workflow's commits
         run: scripts/check-renovate-authors.sh
+      - name: Check that the GraalVM change detection sees every change of the pin
+        run: scripts/check-graalvm-changed.sh
       - name: Lint the prose
         run: breto run ci-harper
       - name: Check that breto.lock pins every version the groups name, for every platform
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: breto lock . --check --platforms all
+  graalvm:
+    # Whether @graalvm pins another GraalVM than main does, or another hash of it.
+    name: GraalVM pin
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.pin.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: pin
+        env:
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          result=$(scripts/graalvm-changed.sh)
+          echo "${result}" | tee -a "${GITHUB_OUTPUT}"
+  native:
+    # Every consumer follows a release of this repository at once, so a new
+    # GraalVM first builds the native binaries of tik and kajero, from their
+    # main, the way their own workflows do. Their workflows install the
+    # published release of this repository, so calling them would build with
+    # the old pin. Linux only: GitHub cancels a macOS job no hosted runner
+    # takes, which must not hold a merge. The job waits for lint, which fails
+    # on a Renovate branch until the Lock workflow has written the hash. It
+    # runs the code of other repositories, so it keeps out of the Actions cache.
+    name: Native (${{ matrix.repository }}, ${{ matrix.runner }})
+    needs: [lint, graalvm]
+    if: needs.graalvm.outputs.changed != 'false'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: [tik, kajero]
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: toolchains
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: metio/${{ matrix.repository }}
+          path: consumer
+          persist-credentials: false
+      - uses: metio/ci/breto@07236db4ab0856cd25373ba97f526103b3a777ba # 2026.12.18203606
+        with:
+          registries: toolchains
+          packages: "@graalvm @clojure"
+          cache: "false"
+      - name: The java in use is the GraalVM the group pins
+        run: toolchains/scripts/check-graalvm-java.sh toolchains
+      - name: Run clojure through babashka in the checkout
+        # breto's clojure command runs in the project it was installed for.
+        run: |
+          set -euo pipefail
+          dir="${RUNNER_TEMP}/clojure-bin"
+          mkdir -p "${dir}"
+          printf '#!/bin/sh\nexec bb clojure "$@"\n' > "${dir}/clojure"
+          chmod 0755 "${dir}/clojure"
+          echo "${dir}" >> "${GITHUB_PATH}"
+      - uses: metio/ci/clojure-deps@07236db4ab0856cd25373ba97f526103b3a777ba # 2026.12.18203606
+        with:
+          working-directory: consumer
+          save: "false"
+          prepare: |
+            clojure -P -T:build
+            clojure -P -M:native
+      - name: Install the static zlib the native binaries link
+        run: sudo apt-get install --yes zlib1g-dev
+      - name: Build the native binaries
+        working-directory: consumer
+        run: sh dev/build-native.sh
+      - name: Smoke-test tik
+        if: matrix.repository == 'tik'
+        working-directory: consumer
+        run: |
+          set -euo pipefail
+          sh dev/native-skill-smoke.sh target/tik-server
+          sh dev/native-smoke.sh target/tik target/tik-server
+      - name: Smoke-test kajero
+        if: matrix.repository == 'kajero'
+        working-directory: consumer
+        run: bb dev/smoke.clj target/kajero
   verify:
     name: Verify
-    needs: [lint]
+    needs: [lint, graalvm, native]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Verify every job succeeded or skipped
+      - name: Verify every job succeeded or skipped, and the native builds ran for a changed GraalVM pin
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           bad=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key)=\(.value.result)"')
           [ -z "$bad" ] || { echo "::error::$bad"; exit 1; }
+          changed=$(echo "$NEEDS" | jq -r .graalvm.outputs.changed)
+          native=$(echo "$NEEDS" | jq -r .native.result)
+          [ "$changed" = false ] || [ "$native" = success ] ||
+            { echo "::error::the GraalVM pin changed and the native builds did not run"; exit 1; }
