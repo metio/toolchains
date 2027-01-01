@@ -48,7 +48,7 @@ A project then names the group in its `.breto.edn`:
 | `@jsonnet` | go-jsonnet, jsonnet-bundler |
 | `@jdk17` | temurin-17, which sets `JAVA_HOME` |
 | `@jdk25` | temurin-25, which sets `JAVA_HOME` |
-| `@graalvm` | graalvm-25, which sets `JAVA_HOME` and `GRAALVM_HOME`; Oracle publishes no build for Intel macOS |
+| `@graalvm` | graalvm-ce-25, GraalVM Community, which sets `JAVA_HOME` and `GRAALVM_HOME`; it has no build for Intel macOS |
 | `@maven` | maven, which runs on the java of the project |
 | `@postgres` | postgresql-binaries, with initdb, pg_ctl, postgres and psql |
 | `@clojure` | the `@babashka` group, clj-kondo, and the command `clojure`, which runs `bb clojure` |
@@ -78,6 +78,8 @@ A group changed by hand is locked with `breto lock . --platforms all`, since a l
 
 Renovate keeps maintaining and automerging the branch after the Lock push because `renovate.json5` lists the address of the Lock commit in `gitIgnoredAuthors`; `scripts/check-renovate-authors.sh`, run by `Verify`, fails when the two disagree.
 
+A new GraalVM reaches every project using `@graalvm` with the next release, so `Verify` first builds with it. When the version in `@graalvm` or its hash in `breto.lock` differs from `main`, it builds the native binaries of [tik](https://github.com/metio/tik) and [kajero](https://github.com/metio/kajero) from their `main` branches and runs their smoke tests, on Linux for x86_64 and aarch64. macOS and the other projects are not covered. A failure, also one that `main` of tik or kajero brings along, holds the GraalVM update. Renovate keeps that update apart from those of the other tools, so they go on.
+
 The deploy key has write access to this repository, and its private key is in the secret `LOCK_DEPLOY_KEY`. The `deploy-key` module of metio/infrastructure creates both. The workflow only runs for branches named `renovate/*` in this repository, and on manual dispatch, which locks the branch it runs on; a dispatch on `main` creates the first lock file.
 
 ## Lint
@@ -94,6 +96,8 @@ helm-unittest is a helm plugin and links no command. In a project using `@helm`,
 
 A project names one of `@jdk17`, `@jdk25` and `@graalvm`, since breto refuses two packages that set `JAVA_HOME` to different values. `@maven` and the `tlc` command of `@tlaplus` run on whichever of them the project names.
 
+`@graalvm` provides GraalVM Community from the line that gets a new feature release about every month. A version names the feature release and the JDK update: 6.5.1 is GraalVM 25.6 on JDK 25.0.5.1. The JDK is 25.0.5 or later, which has the hybrid TLS group SecP384r1MLKEM1024.
+
 ## Go
 
 The `go` command finds its GOROOT by resolving the symlink breto links it through, so neither GOROOT nor GOPATH needs setting. `go` downloads a newer toolchain on its own when a `go.mod` asks for one, unless `GOTOOLCHAIN=local` is set. With `GOTOOLCHAIN=local`, the pinned version is the one that runs, and a `go.mod` that needs a newer one fails until the group moves. govulncheck, gopls and modernize are built by the group's own `go` with `GOTOOLCHAIN=local` and `CGO_ENABLED=0`, so they need no C compiler. `@docs` pins the same `go` as `@go`, because breto builds `hugo` from its Go module with it. A project naming both groups gets the `go` of the group it names first, so the two pin the same version. That build is the standard edition of Hugo, without the LibSass of the extended edition.
@@ -107,7 +111,7 @@ Every member carries the comment Renovate reads, directly above it:
 "gofumpt@0.12.0"
 ```
 
-`datasource` and `depName` name where Renovate looks for releases, `extractVersion` turns a tag into the version breto expects, and `versioning` is available for versions that are not semantic. A member needs a breto definition of the same name. Tools that breto builds with `go install`, such as govulncheck, use `datasource=go` with the module path as `depName`; the Go proxy lists versions with a leading `v`, which `extractVersion` removes. GraalVM comes from Oracle through the foojay disco API, so `@graalvm` uses `datasource=custom.foojay-graalvm`, which `renovate.json5` defines over that API, with the breto package name as `depName`. `scripts/check-groups.sh` checks that every member carries the comment and that the table above names it, and the `Verify` workflow runs it.
+`datasource` and `depName` name where Renovate looks for releases, `extractVersion` turns a tag into the version breto expects, and `versioning` is available for versions that are not semantic. A member needs a breto definition of the same name. Tools that breto builds with `go install`, such as govulncheck, use `datasource=go` with the module path as `depName`; the Go proxy lists versions with a leading `v`, which `extractVersion` removes. `@graalvm` uses `versioning=loose`, since its versions can have four parts, such as 5.5.0.3, and the semantic versionings ignore the fourth. `scripts/check-groups.sh` checks that every member carries the comment and that the table above names it, and the `Verify` workflow runs it.
 
 ## License
 

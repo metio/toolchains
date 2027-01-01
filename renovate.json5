@@ -12,15 +12,16 @@
   "extends": [
     "github>metio/renovate-config"
   ],
-  "customDatasources": {
-    // Oracle publishes GraalVM on no forge Renovate reads, so its releases
-    // come from the foojay disco API that breto's definition resolves too.
-    // The depName is the breto package, graalvm-<major>.
-    "foojay-graalvm": {
-      "defaultRegistryUrlTemplate": "https://api.foojay.io/disco/v3.0/packages?distribution=graalvm&version={{{replace 'graalvm-' '' packageName}}}&release_status=ga&package_type=jdk&os=linux&architecture=x64&archive_type=tar.gz",
-      "transformTemplates": [
-        "{\"releases\": [$distinct(result.java_version).{\"version\": $}]}"
-      ]
+  "packageRules": [
+    {
+      // Verify builds tik and kajero with a new GraalVM, and a release that
+      // fails there must not hold back the other tools. This branch and the
+      // one of the other tools both change breto.lock; Renovate rebases the
+      // second one, since gitIgnoredAuthors covers the Lock commit on it, and
+      // the lock and the builds then run again.
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["graalvm/graalvm-ce-builds"],
+      "groupName": "graalvm"
     }
-  }
+  ]
 }

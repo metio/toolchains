@@ -1,5 +1,5 @@
 ;; SPDX-FileCopyrightText: The toolchains Authors
 ;; SPDX-License-Identifier: 0BSD
 
-{:members [;; renovate: datasource=custom.foojay-graalvm depName=graalvm-25
-           "graalvm-25@25.0.4"]}
+{:members [;; renovate: datasource=github-releases depName=graalvm/graalvm-ce-builds versioning=loose extractVersion=^graal-25\.(?<version>.+)$
+           "graalvm-ce-25@6.5.1"]}
